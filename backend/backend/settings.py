@@ -47,6 +47,8 @@ ALLOWED_HOSTS = [
 
     "www.cloudwhatsapp.in",
 
+    "cloudwhatsappin.vercel.app",
+
 ]
 
 
@@ -60,7 +62,7 @@ CSRF_TRUSTED_ORIGINS = [
 
     "http://localhost:5173",
 
-    "https://latestchatway.vercel.app",
+    "https://cloudwhatsappin.vercel.app",
 
     "https://cloudwhatsapp.in",
 
@@ -141,7 +143,7 @@ CORS_ALLOWED_ORIGINS = [
 
     "http://localhost:5173",
 
-    "https://latestchatway.vercel.app",
+    "https://cloudwhatsappin.vercel.app",
 
     "https://cloudwhatsapp.in",
 
