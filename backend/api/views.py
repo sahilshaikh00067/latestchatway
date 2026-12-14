@@ -31,11 +31,9 @@ USERNAME = "APIDEMO"
 # NOTE: move these to environment variables / Django settings in production
 # (e.g. os.environ["CHATWAY_TOKENS"].split(",")) instead of hardcoding secrets in code.
 TOKENS = [
+    "SnNmbFphVTJkUllFYVBmOWtkbjd1Zz09",
     "N1NyWkNkYlZMZ0lmV0M2QjU1Z1RrZz09",
     "R2IxeEMrLzY3ZDRjTTFvNHg1VWl6dz09",
-    "SnNmbFphVTJkUllFYVBmOWtkbjd1Zz09",
-    "S05sMDdKcHR4bytqckJVZFBaQ0I3Zz09",
-
 
 ]
 TOKEN_COUNT = len(TOKENS)
