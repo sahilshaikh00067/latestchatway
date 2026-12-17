@@ -340,13 +340,30 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en-us"
 
 
-
+# IMPORTANT: Campaign time window (10 AM - 6 PM) is checked in IST,
+# so keep TIME_ZONE = "Asia/Kolkata" and USE_TZ = True.
 TIME_ZONE = "Asia/Kolkata"
 
 USE_I18N = True
 
 USE_TZ = True
 
+
+# ============================================================
+# CAMPAIGN TIME WINDOW (IST)
+# ============================================================
+#
+# Campaigns are allowed only between
+# CAMPAIGN_START_HOUR:00 and CAMPAIGN_END_HOUR:00 (IST).
+#
+# 10 -> 10:00 AM
+# 18 -> 6:00 PM
+#
+# Change here only if you want to change the timing.
+
+CAMPAIGN_START_HOUR = 10
+
+CAMPAIGN_END_HOUR = 18
 
 
 # ============================================================

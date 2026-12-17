@@ -4,6 +4,30 @@ import { FaComments } from "react-icons/fa";
 
 
 // ─────────────────────────────────────────────
+// ⏰ CAMPAIGN TIME WINDOW (IST) — 10:00 AM to 6:00 PM
+// ─────────────────────────────────────────────
+const CAMPAIGN_START_HOUR = 10; // 10:00 AM
+const CAMPAIGN_END_HOUR = 18;   // 6:00 PM (6:00 PM ke baad block)
+
+function isCampaignTimeAllowed() {
+  // User ke device ka time/timezone kuch bhi ho, hamesha IST use hoga
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    minute: "numeric",
+    hour12: false,
+  }).formatToParts(new Date());
+
+  const hour = parseInt(parts.find((p) => p.type === "hour").value, 10) % 24;
+
+  return hour >= CAMPAIGN_START_HOUR && hour < CAMPAIGN_END_HOUR;
+}
+
+const TIME_BLOCK_MESSAGE =
+  "Campaigns can only be sent between 10:00 AM and 6:00 PM. Please try again during this time.";
+
+
+// ─────────────────────────────────────────────
 // 🔥 NUMBER VALIDATION HELPER
 // ─────────────────────────────────────────────
 function parseAndValidateNumbers(raw) {
@@ -227,6 +251,13 @@ export default function WappDpCampaign() {
   // 🔥 SEND CAMPAIGN
   // ===============================
   const sendCampaign = async () => {
+    // ⏰ Confirm popup khula reh gaya aur 6 baj gaye, to yahan bhi rokega
+    if (!isCampaignTimeAllowed()) {
+      setShowConfirm(false);
+      showToast(TIME_BLOCK_MESSAGE, "warning");
+      return;
+    }
+
     setLoading(true);
     setShowConfirm(false);
 
@@ -306,6 +337,12 @@ export default function WappDpCampaign() {
   };
 
   const handleSendClick = () => {
+    // ⏰ 10 AM - 6 PM (IST) ke bahar campaign block
+    if (!isCampaignTimeAllowed()) {
+      showToast(TIME_BLOCK_MESSAGE, "warning");
+      return;
+    }
+
     if (!campaignName || !numbers || !message) {
       showToast("Please fill all fields", "warning");
       return;
