@@ -308,6 +308,54 @@ def refund_credit(user_id, amount, description):
     except User.DoesNotExist:
         logger.error("refund_credit: user %s not found while refunding %s", user_id, amount)
 
+
+
+def refund_nonwa_credit(campaign):
+    """
+    When your Campaig is complete then Auto refund your Non-Whatsapp Numbers Credit
+    """
+    try:
+        nonwa = int(campaign.nonwa or 0)
+        if nonwa <= 0:
+            return 0
+
+        marker = f"[NONWA-REFUND #{campaign.id}]"
+
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(id=campaign.user_id)
+
+            if user.is_admin():
+                return 0
+
+            if CreditLog.objects.filter(
+                to_user=user, description__contains=marker
+            ).exists():
+                return 0
+
+            user.credit += nonwa
+            user.save(update_fields=["credit"])
+
+            CreditLog.objects.create(
+                from_user=None,
+                to_user=user,
+                action="credit",
+                amount=nonwa,
+                description=(
+                    f"{marker} Campaign '{campaign.campaign_name}' — "
+                    f"{nonwa} Non-WhatsApp numbers refunded"
+                ),
+            )
+
+        log_event("nonwa_refunded", campaign_id=campaign.id,
+                  user_id=campaign.user_id, amount=nonwa)
+        return nonwa
+
+    except Exception:
+        logger.exception("refund_nonwa_credit error for campaign %s", campaign.id)
+        return 0
+
+
+
 # ==========================================================
 # DAILY CAMPAIGN LIMIT
 # Maximum 5 campaigns per user per calendar day
@@ -666,6 +714,7 @@ def _simulate_and_close_campaign(campaign):
     campaign.save(update_fields=[
         "status", "total", "success", "nonwa", "failed", "rejected", "results",
     ])
+    refund_nonwa_credit(campaign)
 
     log_event(
         "campaign_auto_completed_simulated",
@@ -1621,13 +1670,13 @@ def _execute_send(
         existing_campaign.results = number_results
         existing_campaign.status  = "completed"
         existing_campaign.save(update_fields=["success", "failed", "nonwa", "rejected", "results", "status"])
+        done_campaign = existing_campaign
     else:
-        Campaign.objects.create(
+        done_campaign = Campaign.objects.create(
             user=user,
             campaign_name=campaign_name,
             message=message,
             dp_url=dp_url,
-                # CTA BUTTONS
             link_label=link_label,
             link_url=link_url,
             call_label=call_label,
@@ -1641,6 +1690,8 @@ def _execute_send(
             status="completed",
             file_urls=[f[0] for f in file_list] if file_list else [],
         )
+
+    refund_nonwa_credit(done_campaign)
 
     log_event("campaign_send_done", campaign_name=campaign_name, user=user.username,
               total=len(numbers), success=success, failed=failed, nonwa=nonwa,
