@@ -23,12 +23,23 @@ import {
 const CAMPAIGN_START_HOUR = 10; // 10:00 AM
 const CAMPAIGN_END_HOUR = 18; // 6:00 PM (6:00 PM ke baad block)
 
+function isAdminUser() {
+  try {
+    const user = JSON.parse(sessionStorage.getItem("user"));
+    return String(user?.role || "").trim().toLowerCase() === "admin";
+  } catch {
+    return false;
+  }
+}
+
 function isCampaignTimeAllowed() {
-  // User ke device ka time/timezone kuch bhi ho, hamesha IST use hoga
+  // Admin ke liye koi time limit nahi
+  if (isAdminUser()) return true;
+
+  // User aur reseller: 10 AM se 6 PM (IST)
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata",
     hour: "numeric",
-    minute: "numeric",
     hour12: false,
   }).formatToParts(new Date());
 
