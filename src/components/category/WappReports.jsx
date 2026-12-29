@@ -271,55 +271,54 @@ const WappReports = () => {
   // DOWNLOAD EXCEL
   // ==========================================
 
-  const handleDownload = (data) => {
+const handleDownload = async (data) => {
+  try {
+    const userId = currentUser.id ?? currentUser.user_id;
+
+    const response = await fetch(
+      `${BASE}/campaign-results/?campaign_id=${encodeURIComponent(data.id)}&user_id=${encodeURIComponent(userId)}`
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.status !== "success") {
+      alert(result.message || "Report download failed.");
+      return;
+    }
+
     let rows = [];
 
-    if (
-      data.numberResults &&
-      data.numberResults.length > 0
-    ) {
-      rows = data.numberResults.map((r) => ({
+    // Completed campaign
+    if (result.results && result.results.length > 0) {
+      rows = result.results.map((r) => ({
         Number: r.number,
-        Status: (
-          r.status || ""
-        ).toUpperCase(),
+        Status: (r.status || "").toUpperCase(),
       }));
-    } else if (
-      role === "admin" &&
-      data.numberList &&
-      data.numberList.length > 0
-    ) {
-      rows = data.numberList.map((num) => ({
+    }
+
+    // Pending campaign - Admin only
+    else if (role === "admin" && result.number_list?.length > 0) {
+      rows = result.number_list.map((num) => ({
         Number: num,
         Status: "PENDING",
       }));
     } else {
-      alert(
-        "No number data available for this campaign."
-      );
+      alert("No number data available for this campaign.");
       return;
     }
 
     const ws = XLSX.utils.json_to_sheet(rows);
-
-    ws["!cols"] = [
-      { wch: 20 },
-      { wch: 15 },
-    ];
+    ws["!cols"] = [{ wch: 20 }, { wch: 15 }];
 
     const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Campaign Report");
 
-    XLSX.utils.book_append_sheet(
-      wb,
-      ws,
-      "Campaign Report"
-    );
-
-    XLSX.writeFile(
-      wb,
-      `${data.name || "report"}.xlsx`
-    );
-  };
+    XLSX.writeFile(wb, `${data.name || "report"}.xlsx`);
+  } catch (error) {
+    console.error("Report download error:", error);
+    alert("Report download failed. Please try again.");
+  }
+};
 
   // ==========================================
   // TOGGLE ROW
@@ -654,9 +653,9 @@ const WappReports = () => {
 
 
 
-<td className="px-3 py-2 border-r border-gray-300">
-  {e.date}
-</td>
+                          <td className="px-3 py-2 border-r border-gray-300">
+                            {e.date}
+                          </td>
 
 
 

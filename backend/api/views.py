@@ -593,8 +593,8 @@ def my_campaigns(request):
                 "file_urls": c.file_urls or [],
 
                 # RESULTS
-                "numberResults": c.results or [],
-                "numberList": c.number_list or [],
+                "number_count": len(c.number_list or c.results or []),
+                "has_results": bool(c.results),
                 # Frontend should visibly label these results as SIMULATED/ESTIMATED.
                 "simulated": any(
                     isinstance(row, dict) and row.get("simulated") is True
