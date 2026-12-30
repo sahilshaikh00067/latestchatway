@@ -21,7 +21,7 @@ import {
 // ⏰ CAMPAIGN TIME WINDOW (IST) — 10:00 AM to 6:00 PM
 // ─────────────────────────────────────────────
 const CAMPAIGN_START_HOUR = 10; // 10:00 AM
-const CAMPAIGN_END_HOUR = 18; // 6:00 PM (6:00 PM ke baad block)
+const CAMPAIGN_END_HOUR = 23; // 6:00 PM (6:00 PM ke baad block)
 
 function isAdminUser() {
   try {
